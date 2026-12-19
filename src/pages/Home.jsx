@@ -4,7 +4,7 @@ import Container from '../components/Container.jsx'
 import NeighborAvatar from '../components/NeighborAvatar.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 import { useGallery } from '../data/gallery/loadGallery.js'
-import neighbors from '../data/neighbors/index.js'
+import { useNeighbors } from '../data/useSanity.js'
 
 const EXCLUDED_FROM_FEATURED = ['San-Ysidro-Citizen, 1955']
 
@@ -86,9 +86,10 @@ export default function Home() {
   const scrollRef = useRef(null)
   const [thumbStyle, setThumbStyle] = useState({ width: '0%', left: '0%' })
 
+  const { data: neighbors } = useNeighbors()
   const featuredNeighbors = useMemo(
-    () => shuffle(neighbors.filter((n) => n.photo)).slice(0, NEIGHBOR_PREVIEW_COUNT),
-    []
+    () => shuffle(neighbors).slice(0, NEIGHBOR_PREVIEW_COUNT),
+    [neighbors]
   )
 
   // Measure the actual rendered width of the row container so we know

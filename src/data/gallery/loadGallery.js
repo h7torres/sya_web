@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { client, urlFor } from '../../sanity.js'
+import { urlFor } from '../../sanity.js'
+import { createStore } from '../store.js'
 import groupMeta from './groups.js'
 
 const QUERY = `*[_type == "libraryItem" && defined(image.asset)]{
@@ -71,49 +71,11 @@ function buildGallery(docs) {
     allItems,
     flatImages: allItems.filter((item) => !item.isSet),
     setCovers: allItems.filter((item) => item.isSet),
-    ready: true,
-    failed: false,
   }
 }
 
-const EMPTY = {
-  allItems: [],
-  flatImages: [],
-  setCovers: [],
-  ready: false,
-  failed: false,
-}
-
-// Fetched once, then shared by every page
-let loaded = null
-let request = null
-
-export function useGallery() {
-  const [gallery, setGallery] = useState(loaded || EMPTY)
-
-  useEffect(() => {
-    if (loaded) return
-    let active = true
-
-    if (!request) request = client.fetch(QUERY).then(buildGallery)
-    request
-      .then((result) => {
-        loaded = result
-        if (active) setGallery(result)
-      })
-      .catch((error) => {
-        console.error(error)
-        request = null
-        if (active) setGallery({ ...EMPTY, ready: true, failed: true })
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
-
-  return gallery
-}
+export const galleryStore = createStore(QUERY, buildGallery)
+export const useGallery = galleryStore.useStore
 
 export function shuffle(array) {
   const result = [...array]

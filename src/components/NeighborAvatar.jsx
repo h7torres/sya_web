@@ -8,7 +8,7 @@ export default function NeighborAvatar({ neighbor, className }) {
       <img
         src={neighbor.photo}
         alt={neighbor.name}
-        className={`${className} object-cover`}
+        className={`${className} object-cover bg-ink/10`}
       />
     )
   }

@@ -5,9 +5,10 @@ import { useState, useEffect } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import Container from '../components/Container.jsx'
 import Lightbox from '../components/Lightbox.jsx'
-import { collectionsList, getCollection } from '../data/collections/loadCollections.js'
+import { useCollections, findCollection } from '../data/useSanity.js'
 
 function CollectionsList() {
+  const { data: collections, ready, failed } = useCollections()
   return (
     <div className="pt-24 md:pt-25 pb-16">
       <h1 className="font-mono text-3xl text-ink mb-6 text-center">Collections</h1>
@@ -17,13 +18,17 @@ function CollectionsList() {
         single theme.
       </p>
 
-      {collectionsList.length === 0 ? (
+      {collections.length === 0 ? (
         <p className="font-cutive text-ink/60 text-center">
-          No collections added yet.
+          {failed
+            ? "The collections couldn't load. Please refresh the page."
+            : ready
+            ? 'No collections added yet.'
+            : 'Loading...'}
         </p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-10 max-w-5xl mx-auto">
-          {collectionsList.map((collection) => (
+          {collections.map((collection) => (
             <Link
               key={collection.slug}
               to={`/collections/${collection.slug}`}
@@ -51,7 +56,8 @@ function CollectionsList() {
 }
 
 function CollectionDetail({ slug }) {
-  const collection = getCollection(slug)
+  const { data: collections, ready } = useCollections()
+  const collection = findCollection(collections, slug)
   const [activeIndex, setActiveIndex] = useState(-1)
   const [searchParams] = useSearchParams()
 
@@ -62,6 +68,10 @@ function CollectionDetail({ slug }) {
     const pos = collection.images.findIndex((img) => img.filename === targetKey)
     if (pos !== -1) setActiveIndex(pos)
   }, [searchParams, collection])
+
+  if (!ready) {
+    return <p className="font-cutive text-ink/60 text-center py-24">Loading...</p>
+  }
 
   if (!collection) {
     return (
@@ -133,13 +143,13 @@ function CollectionDetail({ slug }) {
             onClick={() => openImage(index)}
             className="block w-full mb-4 break-inside-avoid text-left"
           >
-            <img src={img.src} alt={collection.title} className="w-full rounded-sm" />
+            <img src={img.thumb} alt={collection.title} className="w-full rounded-sm" />
           </button>
         ))}
       </div>
 
       <Lightbox
-        images={collection.images.map((img) => ({ src: img.src, caption: collection.title }))}
+        images={collection.images}        
         activeIndex={activeIndex}
         onClose={closeImage}
         onNavigate={handleNavigate}

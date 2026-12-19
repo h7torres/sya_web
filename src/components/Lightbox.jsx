@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import neighbors from '../data/neighbors/index.js'
+
 
 export default function Lightbox({ images, activeIndex, onClose, onNavigate, groupTitle, credit, setSlug }) {
   const [copied, setCopied] = useState(false)
@@ -41,10 +41,7 @@ export default function Lightbox({ images, activeIndex, onClose, onNavigate, gro
   const image = images[activeIndex]
   const hasMultiple = images.length > 1
 
-  const photographer = image.photographer
-    ? neighbors.find((n) => n.id === image.photographer)
-    : null
-
+  
   function handleShare() {
     navigator.clipboard.writeText(window.location.href).then(() => {
       setCopied(true)
@@ -118,16 +115,6 @@ export default function Lightbox({ images, activeIndex, onClose, onNavigate, gro
             {image.story && (
               <p className="font-cutive text-sm text-ink/80 mt-4 leading-relaxed">
                 {image.story}
-              </p>
-            )}{photographer && (
-              <p className="font-mono text-xs text-ink/70 mt-4">
-                Photo by{' '}
-                <Link
-                  to={`/neighbors/${photographer.id}`}
-                  className="text-stamp hover:text-clay underline"
-                >
-                  {photographer.name}
-                </Link>
               </p>
             )}
 

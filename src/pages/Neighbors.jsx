@@ -1,27 +1,29 @@
 import { useParams, Link } from 'react-router-dom'
 import Container from '../components/Container.jsx'
 import NeighborAvatar from '../components/NeighborAvatar.jsx'
-import neighbors from '../data/neighbors/index.js'
+import { useNeighbors } from '../data/useSanity.js'
 import React from 'react'
 
 // Flip this back to true once there's real contribution data to show —
 // the section itself is left fully built below, just not rendered.
 const SHOW_CONTRIBUTIONS_SECTION = false
 
-const visibleNeighbors = neighbors.filter((n) => n.photo)
-
-function NeighborsList() {
+function NeighborsList({ neighbors, ready, failed }) {
   return (
     <div className="py-16">
       <h1 className="font-mono text-2xl text-ink mb-2"> Meet The People of San Ysidro!</h1>
 
-      {visibleNeighbors.length === 0 ? (
+      {neighbors.length === 0 ? (
         <p className="font-cutive text-ink/60">
-          No neighbors added yet — add a file to src/data/neighbors/.
+          {failed
+            ? "The neighbors couldn't load. Please refresh the page."
+            : ready
+            ? 'No neighbors added yet.'
+            : 'Loading...'}
         </p>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-10">
-          {visibleNeighbors.map((neighbor) => (
+           {neighbors.map((neighbor) => (
             <Link key={neighbor.id} to={`/neighbors/${neighbor.id}`} className="group">
               <NeighborAvatar neighbor={neighbor} className="w-full aspect-square" />
               <p className="font-mono text-sm text-ink mt-3 group-hover:text-clay">
@@ -151,12 +153,23 @@ function NeighborProfile({ neighbor }) {
 
 export default function Neighbors() {
   const { slug } = useParams()
+  const { data: neighbors, ready, failed } = useNeighbors()
 
   if (!slug) {
     return (
       <main>
         <Container>
-          <NeighborsList />
+          <NeighborsList neighbors={neighbors} ready={ready} failed={failed} />
+        </Container>
+      </main>
+    )
+  }
+
+  if (!ready) {
+    return (
+      <main>
+        <Container>
+          <p className="font-cutive text-ink/60 py-16">Loading...</p>
         </Container>
       </main>
     )

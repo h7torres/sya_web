@@ -3,24 +3,12 @@ import { useSearchParams, Link } from 'react-router-dom'
 import Container from '../components/Container.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 import categories from '../data/gallery/categories.js'
-import {
-  flatImages,
-  setCovers,
-  allItems,
-  shuffle,
-  getDocumentPages,
-} from '../data/gallery/loadGallery.js'
+import { useGallery, shuffle } from '../data/gallery/loadGallery.js'
 
-function getSiblings(groupKey) {
-  const set = setCovers.find((s) => s.group === groupKey)
-  if (set) {
-    return set.images.map((img, i) => ({
-      id: `${groupKey}-${i}`,
-      src: img.src,
-      caption: set.caption,
-    }))
-  }
-  return flatImages.filter((img) => img.group === groupKey)
+function getSiblings(groupKey, gallery) {
+  const set = gallery.setCovers.find((s) => s.group === groupKey)
+  if (set) return set.images
+  return gallery.flatImages.filter((img) => img.group === groupKey)
 }
 
 const PAGE_SIZE = 24
@@ -115,7 +103,9 @@ function MasonryColumns({ items, numCols, onItemClick, className }) {
 
     Promise.all(
       newItems.map((item) =>
-        loadAspect(item.src).then((aspect) => ({ ...item, aspect }))
+          item.aspect
+          ? item
+          : loadAspect(item.thumb || item.src).then((aspect) => ({ ...item, aspect }))
       )
     ).then((resolvedItems) => {
       if (cancelled) return
@@ -137,6 +127,7 @@ function MasonryColumns({ items, numCols, onItemClick, className }) {
 
     return () => {
       cancelled = true
+      newItems.forEach((item) => pendingRef.current.delete(item.id))
     }
   }, [items])
 
@@ -156,8 +147,8 @@ function MasonryColumns({ items, numCols, onItemClick, className }) {
               style={{ aspectRatio: `1 / ${item.aspect}` }}
             >
               <FadeImage
-                src={item.src}
-                alt={item.caption}
+                src={item.thumb || item.src}
+                alt={item.alt || item.caption}
                 className="w-full h-full object-cover block"
               />
               <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/60 transition-colors duration-200 flex items-center justify-center">
@@ -194,13 +185,16 @@ export default function Library() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
-  const availableDecades = useMemo(() => {
-    const decades = new Set(allItems.map((i) => i.decade).filter(Boolean))
-    return [...decades].sort((a, b) => a - b)
-  }, [])
+  const gallery = useGallery()
+  const archiveItems = gallery.allItems
 
-  const filteredItems = useMemo(() => {
-    let items = allItems
+  const availableDecades = useMemo(() => {
+    const decades = new Set(archiveItems.map((i) => i.decade).filter(Boolean))
+    return [...decades].sort((a, b) => a - b)
+  }, [archiveItems])
+
+ const filteredItems = useMemo(() => {
+    let items = archiveItems
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase()
@@ -223,7 +217,7 @@ export default function Library() {
     }
 
     return items
-  }, [searchQuery, selectedTags, selectedDecade])
+    }, [archiveItems, searchQuery, selectedTags, selectedDecade])
 
   const displayedItems = useMemo(() => {
     if (sortBy === 'az') {
@@ -246,27 +240,17 @@ export default function Library() {
 
   const visibleItems = displayedItems.slice(0, visibleCount)
   const hasMore = visibleCount < displayedItems.length
-  const filterKey = `${searchQuery}|${selectedTags.join(',')}|${selectedDecade}|${sortBy}`
+  const filterKey = `${searchQuery}|${selectedTags.join(',')}|${selectedDecade}|${sortBy}|${archiveItems.length}`
 
-  useEffect(() => {
+    useEffect(() => {
     const targetKey = searchParams.get('image')
-    if (!targetKey) return
+    const target = gallery.allItems.find((item) => item.key === targetKey)
+    if (!target) return
 
-    const targetPhoto = flatImages.find((img) => img.key === targetKey)
-    if (targetPhoto) {
-      const sibs = getSiblings(targetPhoto.group)
-      const pos = sibs.findIndex((s) => s.id === targetPhoto.id)
-      setActiveGroup(targetPhoto.group)
-      setActivePosition(pos === -1 ? 0 : pos)
-      return
-    }
-
-    const targetSet = setCovers.find((s) => s.key === targetKey)
-    if (targetSet) {
-      setActiveGroup(targetSet.group)
-      setActivePosition(0)
-    }
-  }, [searchParams])
+    const pos = getSiblings(target.group, gallery).findIndex((s) => s.id === target.id)
+    setActiveGroup(target.group)
+    setActivePosition(pos === -1 ? 0 : pos)
+  }, [searchParams, gallery])
 
   function openItem(item) {
     setActiveGroup(item.group)
@@ -274,7 +258,7 @@ export default function Library() {
     if (item.isSet) {
       setActivePosition(0)
     } else {
-      const sibs = getSiblings(item.group)
+      const sibs = getSiblings(item.group, gallery)
       const pos = sibs.findIndex((s) => s.id === item.id)
       setActivePosition(pos === -1 ? 0 : pos)
     }
@@ -285,9 +269,9 @@ export default function Library() {
     window.history.replaceState(null, '', window.location.pathname)
   }
 
-  const siblings = activeGroup ? getSiblings(activeGroup) : []
+  const siblings = activeGroup ? getSiblings(activeGroup, gallery) : []
   const activeMeta = activeGroup
-    ? allItems.find((item) => item.group === activeGroup)
+    ? archiveItems.find((item) => item.group === activeGroup)
     : null
 
   function handleNavigate(direction) {
@@ -444,7 +428,11 @@ export default function Library() {
       {displayedItems.length === 0 ? (
         <Container>
           <p className="font-cutive text-ink/60 text-center pb-24">
-            No items match your search or filters.
+            {gallery.failed
+              ? "The archive couldn't load. Please refresh the page."
+              : gallery.ready
+              ? 'No items match your search or filters.'
+              : 'Loading the archive...'}
           </p>
         </Container>
       ) : (

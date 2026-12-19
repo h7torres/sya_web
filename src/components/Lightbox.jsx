@@ -9,6 +9,31 @@ export default function Lightbox({ images, activeIndex, onClose, onNavigate, gro
     setCopied(false)
   }, [activeIndex])
 
+  // Show the small version right away, then swap in the large one when
+  // it's ready. After that, get the next and previous images ready too.
+  const [loadedSrc, setLoadedSrc] = useState(null)
+  const count = images.length
+  const currentSrc = images[activeIndex]?.src
+  const nextSrc = images[(activeIndex + 1) % count]?.src
+  const prevSrc = images[(activeIndex - 1 + count) % count]?.src
+
+  useEffect(() => {
+    if (!currentSrc) return
+    let active = true
+    const large = new Image()
+    large.onload = () => {
+      if (!active) return
+      setLoadedSrc(currentSrc)
+      for (const src of [nextSrc, prevSrc]) {
+        if (src && src !== currentSrc) new Image().src = src
+      }
+    }
+    large.src = currentSrc
+    return () => {
+      active = false
+    }
+  }, [currentSrc, nextSrc, prevSrc])
+
   if (activeIndex === null || activeIndex === -1 || !images[activeIndex]) {
     return null
   }
@@ -59,7 +84,7 @@ export default function Lightbox({ images, activeIndex, onClose, onNavigate, gro
 
           <div className="relative flex-1 flex items-center justify-center min-h-[300px] md:min-h-0">
             <img
-              src={image.src}
+              src={loadedSrc === image.src ? image.src : image.thumb || image.src}
               alt={image.caption}
               className="max-h-[50vh] md:max-h-[80vh] max-w-full object-contain"
             />
@@ -86,7 +111,15 @@ export default function Lightbox({ images, activeIndex, onClose, onNavigate, gro
               <p className="font-mono text-xs text-ink/50 mt-3">{credit}</p>
             )}
 
-            {photographer && (
+            {image.location && (
+              <p className="font-mono text-xs text-ink/70 mt-3">{image.location}</p>
+            )}
+
+            {image.story && (
+              <p className="font-cutive text-sm text-ink/80 mt-4 leading-relaxed">
+                {image.story}
+              </p>
+            )}{photographer && (
               <p className="font-mono text-xs text-ink/70 mt-4">
                 Photo by{' '}
                 <Link

@@ -3,14 +3,10 @@ import { Link } from 'react-router-dom'
 import Container from '../components/Container.jsx'
 import NeighborAvatar from '../components/NeighborAvatar.jsx'
 import Lightbox from '../components/Lightbox.jsx'
-import { flatImages, setCovers, allItems, getDocumentPages } from '../data/gallery/loadGallery.js'
+import { useGallery } from '../data/gallery/loadGallery.js'
 import neighbors from '../data/neighbors/index.js'
 
-const EXCLUDED_FROM_FEATURED = ['sy-school-1955']
-
-const featuredCandidates = [...flatImages, ...setCovers].filter(
-  (item) => !EXCLUDED_FROM_FEATURED.includes(item.key)
-)
+const EXCLUDED_FROM_FEATURED = ['San-Ysidro-Citizen, 1955']
 
 function shuffle(array) {
   const result = [...array]
@@ -47,7 +43,7 @@ function measureImage(img) {
       resolve({ ...img, aspect })
     }
     el.onerror = () => resolve({ ...img, aspect: 1 })
-    el.src = img.src
+    el.src = img.thumb || img.src
   })
 }
 
@@ -76,7 +72,11 @@ function placeInShortestRow(img, rows, rowHeightPx, containerWidth) {
 }
 
 export default function Home() {
-  const shuffledCandidates = useMemo(() => shuffle(featuredCandidates), [])
+  const { flatImages, allItems } = useGallery()
+  const shuffledCandidates = useMemo(
+    () => shuffle(allItems.filter((item) => !EXCLUDED_FROM_FEATURED.includes(item.key))),
+    [allItems]
+  )
   const [mobileRows, setMobileRows] = useState([])
   const [desktopRows, setDesktopRows] = useState([])
   const [loadingFeatured, setLoadingFeatured] = useState(true)
@@ -183,7 +183,7 @@ export default function Home() {
   const siblings = (() => {
     if (!activeGroup) return []
     if (activeMeta?.isSet) {
-      return getDocumentPages(activeGroup)
+        return activeMeta.images
     }
     const groupPhotos = flatImages.filter((img) => img.group === activeGroup)
     if (activeMeta?.isCollectionGroup) {
@@ -219,7 +219,7 @@ export default function Home() {
               style={{ animationDelay: `${delay}ms` }}
             >
               <img
-                src={img.src}
+                src={img.thumb || img.src}
                 alt={img.caption}
                 className="h-full w-auto block"
               />

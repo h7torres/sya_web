@@ -11,6 +11,18 @@
 // [start, end] if the group spans multiple years. Leave both null
 // if unknown.
 const groupMeta = {
+  'Centennial-Festival, 2009': {
+    title: 'Centennial Festival, 2009',
+    tags: ['Community Celebrations'],
+  },
+  'Girl-Scouts': {
+    title: 'Girl Scouts',
+    tags: ['People'],
+  },
+  'San-Ysidro-Business-Cards': {
+    title: 'San Ysidro Business Cards',
+    tags: ['People'],
+  },
   'trolley-dev-80s': {
     title: 'San Ysidro Trolley Development, 1980s',
     isCollection: true,
@@ -51,7 +63,7 @@ const groupMeta = {
     yearRange: [1990,1999],
     tags: ['Arts and Culture']
    },
-   'San-Ysidro-Street-Photography, 2020' :{
+   'San-Ysidro-Street-Photography, 2020s' :{
     title: 'San Ysidro Street Photography by Carlos Luna',
     description: 'Here is a series of photos taken by Carlos Luna (@sanysidrocam) from 2021 - 2026, documenting the streets of San Ysidro.',
     year: 2024,

@@ -15,12 +15,16 @@
 // ready for a given photo.
 const captions = {
   // 'example-filename': 'Example caption text',
-  'sy-map-1958': {
+  'Centeninial-Celebration-Festival-Flyer, 2009': {
+    caption: 'Centennial Celebration Festival Flyer, 2009',
+    tags: ['Community Celebrations'],
+  },
+  'Map-of-San-Ysidro, 1958': {
     caption: 'Map of San Ysidro, 1958',
     tags: ['Border', 'Urban Development'],
   },
 
-  'portofentry1920': {
+  'Port-Of-Entry, 1920': {
   caption: 'San Ysidro Port of Entry, 1920',
   tags: ['Border', 'Urban Development'],
   },
@@ -30,17 +34,17 @@ const captions = {
     tags: ['Urban Development'],
   },
 
-  'sy-wants-university-1978': {
+  'San-Ysidro-Wants-A-University': {
     caption: 'San Ysidro Wants a University, 1978',
     tags: ['Education'],
   },
 
-  'JoeSerranoYSuComboLatino.Undated': {
+  'Joe-Serrano-Y-Su-Combo-Latino': {
     caption: 'Joe Serrano Y Su Combo Latino',
     tags: ['Arts and Culture'],
   },
 
-  'sy-school-1955': {
+  'San-Ysidro-Citizen, 1955': {
     caption: 'San Ysidro Citizen, 1955',
     tags: ['Education'],
   }

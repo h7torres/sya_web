@@ -6,6 +6,10 @@
 // tags are optional and pull from the fixed list in categories.js —
 // not used for filtering/display yet, just stored for later.
 const setMeta = {
+    'sy-90th-anniversary-1998': {
+    title: 'San Ysidro 90th Anniversary, 1998',
+    tags: ['Community Celebrations'],
+  },
   'changing-sy-vol1-issue3': {
     title: 'Changing San Ysidro — Vol. 1, Issue 3',
     tags: ['Changing San Ysidro'],

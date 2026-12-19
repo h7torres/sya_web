@@ -1,17 +1,21 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
 import Container from '../components/Container.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 import ExternalVideo from '../components/ExternalVideo.jsx'
 import ExternalDocument from '../components/ExternalDocument.jsx'
-import { flatImages } from '../data/gallery/loadGallery.js'
+import { useGallery } from '../data/gallery/loadGallery.js'
 import groupMeta from '../data/gallery/groups.js'
 
 export default function GallerySet() {
   const { slug } = useParams()
-  const photos = flatImages.filter((img) => img.group === slug)
+  const { flatImages, ready } = useGallery()
+  const photos = useMemo(
+    () => flatImages.filter((img) => img.group === slug),
+    [flatImages, slug]
+  )
   const meta = groupMeta[slug]
-  const title = typeof meta === 'string' ? meta : meta?.title
+  const title = (typeof meta === 'string' ? meta : meta?.title) || photos[0]?.groupTitle
   const description = typeof meta === 'object' ? meta?.description : null
   const video = typeof meta === 'object' ? meta?.video : null
   const document_ = typeof meta === 'object' ? meta?.document : null
@@ -41,6 +45,15 @@ export default function GallerySet() {
     setActiveIndex((prev) => (prev + direction + total) % total)
   }
 
+  if (!ready) {
+    return (
+      <main>
+        <Container>
+          <p className="font-cutive text-ink/60 text-center py-16">Loading...</p>
+        </Container>
+      </main>
+    )
+  }
   if (photos.length === 0 && !video && !document_) {
     return (
       <main>
@@ -99,7 +112,7 @@ export default function GallerySet() {
                   className="block w-full mb-4 break-inside-avoid text-left"
                 >
                   <img
-                    src={photo.src}
+                    src={photo.thumb || photo.src}
                     alt={photo.caption}
                     className="w-full rounded-sm"
                   />
